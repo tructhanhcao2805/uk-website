@@ -169,7 +169,25 @@ footer b{color:#F7F4EE;font-family:var(--display);letter-spacing:.06em;font-weig
 .tag.now{background:var(--yellow);border-color:var(--yellow);color:#1C1C1C}
 @media (max-width:900px){.smap{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.smap{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:no-preference){.btn{transition:transform .15s}.btn:hover{transform:translateY(-2px)}}
+/* Motion pass 12/6/2026 (Emil Kowalski's rules): strong ease-out, under 300ms, press feedback,
+   hover only on mouse devices, content reveals once on scroll, reduced motion respected. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.btn{transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+.btn:active{transform:scale(.97)}
+nav a{transition:color 150ms ease,opacity 150ms ease}
+input,select,textarea{transition:border-color 150ms ease}
+input:focus,select:focus,textarea:focus{border-color:var(--yellow)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:#FFC61A;border-color:#FFC61A}
+  .btn.ghost:hover{background:#F7F4EE;color:#1C1C1C;border-color:#F7F4EE}
+  .svc-card,.type{transition:border-color 200ms ease}
+  .svc-card:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line))}
+}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translateY(12px);transition:opacity 500ms var(--ease-out),transform 500ms var(--ease-out);transition-delay:var(--d,0ms)}
+  .js .rv.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -371,5 +389,17 @@ location.href='mailto:info@ukdesign-build.com?subject='+encodeURIComponent(M.s+'
 m.textContent=M.ok;m.hidden=false;});
 </script>
 
+<script>
+/* Reveal blocks once as they scroll into view; short, uneven stagger inside a row. */
+(function(){
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.documentElement.classList.add('js');
+  var groups=['.sec-head','.proof .wrap>div','.types .type','.svc-card','.steps .step','.gallery .ph','.why>div','.contact .wrap>*'];
+  var steps=[0,50,90,120,150,175];
+  groups.forEach(function(sel){document.querySelectorAll(sel).forEach(function(el,i){el.classList.add('rv');el.style.setProperty('--d',(steps[i]||steps[steps.length-1])+'ms')})});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -60px 0px'});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+})();
+</script>
 </body>
 </html>
